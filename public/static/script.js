@@ -1,4 +1,4 @@
-﻿const API_URL = "";
+﻿const API_URL = "https://groq-ai-assistant-git-main-rohamakulsoom789-7163.vercel.app";
 
 const chatContainer = document.getElementById("chatContainer");
 const messageInput = document.getElementById("messageInput");
@@ -41,18 +41,16 @@ async function sendMessage() {
 
         });
 
-        if (!response.ok) {
-            throw new Error("Server error");
-        }
-
         const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || `Request failed (${response.status})`);
+        }
 
         typing.remove();
 
         addMessage(
-            data.response ||
-            data.message ||
-            "No response received.",
+            data.reply || "No response received.",
             "assistant"
         );
 
@@ -63,7 +61,7 @@ async function sendMessage() {
         typing.remove();
 
         addMessage(
-            "Sorry, something went wrong. Please try again.",
+            error.message || "Sorry, something went wrong. Please try again.",
             "assistant"
         );
     }
