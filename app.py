@@ -14,7 +14,23 @@ MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 app = Flask(__name__)
 
-# Allow the existing Firebase-hosted frontend to call this API.
+
+class StripVercelFunctionPrefix:
+    """Remove the /app.py function prefix added by the Vercel rewrite."""
+    def __init__(self, application):
+        self.application = application
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if path == "/app.py":
+            environ["PATH_INFO"] = "/"
+        elif path.startswith("/app.py/"):
+            environ["PATH_INFO"] = path[len("/app.py"):]
+        return self.application(environ, start_response)
+
+
+app.wsgi_app = StripVercelFunctionPrefix(app.wsgi_app)
+
 CORS(
     app,
     resources={
